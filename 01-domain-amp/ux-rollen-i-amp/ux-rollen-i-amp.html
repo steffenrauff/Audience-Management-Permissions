@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UX-rollen i AMP</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #000523;
+      --paper: #fff;
+      --red: #f0281e;
+      --blue: #1d1890;
+      --lavender: #e5d7ff;
+      --muted: #4a5067;
+      --font: "TV 2", "Avenir Next", system-ui, sans-serif;
+      --bold: "TV 2 Bold", "TV 2", "Avenir Next", system-ui, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { background: var(--ink); }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--ink);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+    }
+    button, summary { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; text-underline-offset: .18em; }
+    :focus-visible { outline: 3px solid var(--red); outline-offset: 4px; }
+    [hidden] { display: none !important; }
+
+    .deck { max-width: 1800px; margin: auto; }
+    .slide {
+      min-height: calc(100svh - 74px);
+      padding: clamp(24px, 4vw, 64px) clamp(24px, 5vw, 80px) 28px;
+      background: var(--paper);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .slide.dark { background: var(--ink); color: var(--paper); }
+    .slide-inner { width: 100%; max-width: 1500px; margin: 0 auto; flex: 1; }
+    .eyebrow {
+      display: inline-block;
+      padding: .3em .65em .34em;
+      background: var(--red);
+      color: var(--paper);
+      font: 700 clamp(.73rem, 1vw, .95rem)/1 var(--bold);
+    }
+    h1, h2, h3, p { margin: 0; }
+    h1, h2, h3 { font-family: var(--bold); font-weight: 700; }
+    h1 { font-size: clamp(3rem, 6.7vw, 7.4rem); line-height: 1.02; letter-spacing: -.045em; max-width: 17ch; }
+    h2 { font-size: clamp(2.1rem, 4vw, 4.65rem); line-height: 1.04; letter-spacing: -.035em; max-width: 20ch; }
+    h3 { font-size: clamp(1.3rem, 1.8vw, 1.9rem); line-height: 1.14; }
+    .eyebrow + h2 { margin-top: clamp(22px, 3vw, 42px); }
+    .lead { max-width: 62ch; font-size: clamp(1.15rem, 1.65vw, 1.65rem); line-height: 1.35; margin-top: 20px; }
+    .cover-inner { display: flex; flex-direction: column; justify-content: center; padding: 3vh 0 7vh; }
+    .cover-kicker { color: var(--lavender); font-size: clamp(1.1rem, 1.6vw, 1.45rem); margin-bottom: 30px; }
+    .cover-lead { max-width: 38ch; margin-top: 32px; font-size: clamp(1.2rem, 2vw, 1.85rem); line-height: 1.35; }
+    .cover-bottom { display: flex; flex-wrap: wrap; gap: 12px 30px; margin-top: 5vh; color: #d7d9e8; font-size: .95rem; }
+    .slide-footer {
+      max-width: 1500px; width: 100%; margin: 34px auto 0;
+      display: flex; justify-content: space-between; align-items: end; gap: 20px;
+      font-size: .8rem; color: var(--muted);
+    }
+    .dark .slide-footer { color: #c8cbdc; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
+    .brand svg { width: 29px; height: 29px; flex: none; }
+    .columns { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(20px, 3vw, 48px); margin-top: clamp(36px, 6vh, 80px); }
+    .columns article { border-top: 3px solid var(--ink); padding-top: 20px; }
+    .columns article h3 { margin-bottom: 12px; }
+    .columns article p, .lens p, .stage p, .pair p { font-size: clamp(1rem, 1.38vw, 1.3rem); line-height: 1.45; }
+    .number { display: block; color: var(--red); font: 700 clamp(2rem, 3vw, 3.2rem)/1 var(--bold); margin-bottom: 23px; }
+    .lens-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: clamp(32px, 5vh, 60px); }
+    .lens {
+      text-align: left; color: var(--ink); background: #f6f5fb; border: 2px solid transparent;
+      padding: clamp(20px, 2vw, 30px); min-height: 180px; border-radius: 0;
+    }
+    .lens:hover, .lens[aria-pressed="true"] { border-color: var(--blue); background: #f0eef9; }
+    .lens strong { display: block; font: 700 clamp(1.25rem, 1.7vw, 1.75rem)/1.15 var(--bold); margin-bottom: 14px; }
+    .lens span { font-size: clamp(1rem, 1.2vw, 1.15rem); line-height: 1.4; display: block; }
+    .lens-detail { margin-top: 18px; padding: 17px 20px; background: var(--ink); color: white; font-size: clamp(1rem, 1.2vw, 1.15rem); line-height: 1.4; }
+    .lens-detail strong { color: var(--lavender); }
+    .case { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(30px, 6vw, 90px); margin-top: clamp(40px, 6vh, 80px); }
+    .case h3 { margin-bottom: 18px; }
+    .case p { font-size: clamp(1.2rem, 1.7vw, 1.7rem); line-height: 1.4; }
+    .case .question { color: var(--blue); }
+    .caveat { margin-top: 28px; color: var(--muted); font-size: .95rem; line-height: 1.45; }
+    .pairs { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8%; margin-top: clamp(30px, 5vh, 65px); }
+    .pair { padding: 20px 0 24px; border-top: 1px solid #b9bdcc; }
+    .pair h3 { margin-bottom: 10px; }
+    .stages { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; margin-top: clamp(35px, 6vh, 75px); }
+    .stage { border-top: 4px solid var(--blue); padding-top: 20px; }
+    .stage .number { margin-bottom: 15px; }
+    .stage h3 { margin-bottom: 12px; }
+    .closing-list { list-style: none; padding: 0; margin: clamp(35px, 5vh, 70px) 0 0; max-width: 1000px; }
+    .closing-list li { border-top: 1px solid #5d627b; padding: 18px 0; font-size: clamp(1.15rem, 1.7vw, 1.7rem); line-height: 1.3; }
+    .closing-list li:last-child { border-bottom: 1px solid #5d627b; }
+    .notes { margin-top: 30px; max-width: 900px; font-size: .95rem; line-height: 1.5; color: var(--muted); }
+    .dark .notes { color: #d7d9e8; }
+    .notes summary { cursor: pointer; width: max-content; font-weight: 700; }
+    .notes p { margin-top: 10px; }
+    .navigation {
+      min-height: 74px; padding: 12px clamp(18px, 4vw, 64px);
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      background: var(--ink); color: white;
+    }
+    .navigation button { color: white; background: transparent; border: 1px solid #81869b; padding: 9px 15px; min-height: 42px; }
+    .navigation button:hover:not(:disabled) { background: white; color: var(--ink); }
+    .navigation button:disabled { opacity: .4; cursor: default; }
+    .nav-group { display: flex; gap: 8px; align-items: center; }
+    .dots { display: flex; gap: 8px; align-items: center; }
+    .dots button { width: 14px; height: 14px; min-height: 0; padding: 0; border-radius: 50%; border-color: #b7bac9; }
+    .dots button[aria-current="true"] { background: white; }
+    .counter { font-variant-numeric: tabular-nums; min-width: 4em; text-align: center; }
+    .navigation :focus-visible { outline-color: white; }
+    .navigation[hidden] { display: none; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    @media (min-width: 761px) and (max-height: 800px) {
+      .slide { padding-top: 28px; padding-bottom: 18px; }
+      .eyebrow + h2 { margin-top: 20px; }
+      .lead { margin-top: 14px; }
+      .columns, .lens-grid, .pairs, .stages, .case { margin-top: 28px; }
+      .lens { min-height: 145px; }
+      .pair { padding: 12px 0 15px; }
+      .notes { margin-top: 18px; }
+      .slide-footer { margin-top: 18px; }
+      .cover-inner { padding: 0; }
+      .cover-bottom { margin-top: 24px; }
+    }
+    @media (max-width: 760px) {
+      .slide { min-height: calc(100svh - 74px); }
+      .columns, .lens-grid, .case, .pairs, .stages { grid-template-columns: 1fr; gap: 18px; }
+      .columns, .case, .stages { margin-top: 30px; }
+      .lens { min-height: 0; }
+      .stage, .columns article { padding-top: 15px; }
+      .number { margin-bottom: 10px; }
+      .dots { display: none; }
+      .slide-footer { margin-top: 35px; }
+      .navigation { position: sticky; bottom: 0; }
+    }
+    @media print {
+      html, body { background: white; }
+      .slide, .slide[hidden] { display: flex !important; min-height: 100vh; break-after: page; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .navigation, .notes { display: none !important; }
+      .slide:last-of-type { break-after: auto; }
+    }
+  </style>
+</head>
+<body>
+  <svg aria-hidden="true" width="0" height="0" style="position:absolute">
+    <symbol id="tv2-logo" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="12" fill="#F0281E"/>
+      <path d="M8.96635 13.7136C8.53675 14.4744 8.35195 14.8104 7.89835 14.8104C7.57915 14.8104 7.25995 14.6472 7.25995 14.0568C7.25995 13.4664 7.27195 11.064 7.27195 11.064H5.42395V14.2008C5.42395 16.0488 6.77995 16.656 7.88635 16.656C8.89195 16.656 9.54955 16.1976 10.2552 14.9712C10.56 14.4456 12.504 11.064 12.504 11.064H10.464C10.464 11.064 9.55675 12.6696 8.96635 13.7136Z" fill="white"/>
+      <path d="M18.9359 16.608H11.6639L12.7127 14.76H18.9359V16.608Z" fill="white"/>
+      <path d="M17.0879 7.36801H4.12793V9.21601H17.0879C17.5991 9.21601 18.0239 9.61681 18.0239 10.128C18.0239 10.6392 17.5991 11.064 17.0879 11.064C15.9767 11.064 14.7599 11.064 14.7599 11.064L13.6871 12.912C13.6871 12.912 15.8903 12.912 17.0879 12.912C18.6215 12.912 19.8719 11.6616 19.8719 10.128C19.8719 8.59441 18.6215 7.36801 17.0879 7.36801Z" fill="white"/>
+    </symbol>
+  </svg>
+  <main class="deck" aria-label="Præsentation om UX-rollen i AMP">
+    <section class="slide dark" aria-labelledby="slide-1">
+      <div class="slide-inner cover-inner">
+        <p class="cover-kicker">Audience Management &amp; Permissions</p>
+        <h1 id="slide-1">Okay, så AMP har fået en UX’er…</h1>
+        <p class="cover-lead">Hvordan kan vi sammen skabe løsninger, der giver mening for brugerne?</p>
+        <div class="cover-bottom"><span>Oplæg til produktteamet</span><span>Udkast til dialog</span></div>
+        <details class="notes"><summary>Talernoter</summary><p>Formålet er en fælles forståelse af UX og et første forsøg med samarbejdet. Tilpas oplægget til deltagere, tid og aktuelle opgaver.</p></details>
+      </div>
+      <footer class="slide-footer"><span class="brand"><svg aria-hidden="true"><use href="#tv2-logo"/></svg> UX i AMP</span><span>Introduktion</span></footer>
+    </section>
+
+    <section class="slide" aria-labelledby="slide-2">
+      <div class="slide-inner">
+        <span class="eyebrow">UX i praksis</span>
+        <h2 id="slide-2">UX er mere end skærmbilleder</h2>
+        <p class="lead">Ikke kun om skærmens udseende, men om at hjælpe brugeren med at nå sit mål.</p>
+        <div class="columns">
+          <article><span class="number">1</span><h3>Forstå</h3><p>Hvad prøver brugeren at gøre, og hvad gør det svært?</p></article>
+          <article><span class="number">2</span><h3>Afprøve</h3><p>Undersøg muligheder, før vi binder os til en løsning.</p></article>
+          <article><span class="number">3</span><h3>Følge op</h3><p>Find ud af, om løsningen hjælper i praksis.</p></article>
+        </div>
+        <details class="notes"><summary>Talernoter</summary><p>Eksempel: Loginoplevelsen omfatter også, hvordan brugeren opdager et logout, forstår næste skridt og kommer videre på sin enhed. Ikke alle opgaver kræver en brugertest eller prototype.</p></details>
+      </div>
+      <footer class="slide-footer"><span class="brand"><svg aria-hidden="true"><use href="#tv2-logo"/></svg> UX i AMP</span><span>Forståelse</span></footer>
+    </section>
+
+    <section class="slide" aria-labelledby="slide-3">
+      <div class="slide-inner">
+        <span class="eyebrow">Fra problem til læring</span>
+        <h2 id="slide-3">Her kan I bruge mig</h2>
+        <p class="lead">Jeg kan bidrage fra den første usikkerhed til opfølgningen efter levering.</p>
+        <div class="stages">
+          <article class="stage"><span class="number">1</span><h3>Forstå</h3><p>Brugermål, eksisterende viden og antagelser.</p></article>
+          <article class="stage"><span class="number">2</span><h3>Vælge</h3><p>Alternativer, afvejninger og relevante afprøvninger.</p></article>
+          <article class="stage"><span class="number">3</span><h3>Bygge</h3><p>Flow, tekst, tilstande og fejlscenarier med udvikling.</p></article>
+          <article class="stage"><span class="number">4</span><h3>Lære</h3><p>Aftal signaler for, om problemet er blevet mindre.</p></article>
+        </div>
+        <details class="notes"><summary>Talernoter</summary><p>Indsatsen tilpasses opgavens risiko og usikkerhed. Det er en måde at tale om bidrag på, ikke en obligatorisk lineær proces. Ikke alle opgaver kræver brugertest eller prototype.</p></details>
+      </div>
+      <footer class="slide-footer"><span class="brand"><svg aria-hidden="true"><use href="#tv2-logo"/></svg> UX i AMP</span><span>Vælg den mindste nyttige indsats</span></footer>
+    </section>
+
+    <section class="slide" aria-labelledby="slide-4">
+      <div class="slide-inner">
+        <span class="eyebrow">Tidlig sparring</span>
+        <h2 id="slide-4">Jo tidligere, jo bedre</h2>
+        <p class="lead">Når UX kommer med før løsningen er låst, kan vi udforske afvejningerne sammen.</p>
+        <div class="lens-grid" aria-label="Perspektiver på AMP's valg">
+          <button class="lens" type="button" aria-pressed="true" data-heading="Brugeroplevelse" data-detail="Undersøg situationen på den enhed, brugeren faktisk anvender. Færre trin er ikke altid det samme som en bedre oplevelse."><strong>Brugeroplevelse</strong><span>Kan brugeren forstå og gennemføre opgaven?</span></button>
+          <button class="lens" type="button" aria-pressed="false" data-heading="Sikkerhed og rettigheder" data-detail="Afklar med teamets ansvarlige, hvilken beskyttelse og hvilke adgangsregler der skal understøttes."><strong>Sikkerhed og rettigheder</strong><span>Hvad skal vi beskytte, og hvem skal have adgang?</span></button>
+          <button class="lens" type="button" aria-pressed="false" data-heading="Jura og samtykke" data-detail="Involvér de relevante juridiske ansvarlige. UX erstatter ikke en juridisk vurdering."><strong>Jura og samtykke</strong><span>Er information og valg forståelige og lovlige?</span></button>
+        </div>
+        <div class="lens-detail" aria-live="polite"><strong id="lens-heading">Brugeroplevelse</strong> <span id="lens-text">Undersøg situationen på den enhed, brugeren faktisk anvender. Færre trin er ikke altid det samme som en bedre oplevelse.</span></div>
+        <details class="notes"><summary>Talernoter</summary><p>Tidlig afklaring koster tid nu, men kan mindske risikoen for at bygge det forkerte. Vælg den mindste nyttige indsats. UX erstatter ikke sikkerheds- eller juridisk vurdering.</p></details>
+      </div>
+      <footer class="slide-footer"><span class="brand"><svg aria-hidden="true"><use href="#tv2-logo"/></svg> UX i AMP</span><span>Tryk på et perspektiv</span></footer>
+    </section>
+
+    <section class="slide" aria-labelledby="slide-5">
+      <div class="slide-inner">
+        <span class="eyebrow">Samarbejde</span>
+        <h2 id="slide-5">Vi løser problemerne sammen</h2>
+        <p class="lead">UX bidrager med brugerperspektivet. Snitfladerne her er forslag til dialog, ikke en vedtaget proces.</p>
+        <div class="pairs">
+          <article class="pair"><h3>PM + UX</h3><p>Afklar problem, ønsket effekt, prioritet og beslutning.</p></article>
+          <article class="pair"><h3>Udvikling + UX</h3><p>Undersøg muligheder, begrænsninger og tilstande tidligt.</p></article>
+          <article class="pair"><h3>D&amp;I + UX</h3><p>Kombinér adfærdsdata med kvalitativ indsigt og aftal opfølgning.</p></article>
+          <article class="pair"><h3>Sikkerhed og jura</h3><p>Afklar krav og risici med de relevante ansvarlige.</p></article>
+        </div>
+        <details class="notes"><summary>Talernoter</summary><p>Spørg teamet, hvem der træffer hvilke beslutninger, og hvornår en opgave er klar til udvikling. Afklar ansvar frem for at antage det.</p></details>
+      </div>
+      <footer class="slide-footer"><span class="brand"><svg aria-hidden="true"><use href="#tv2-logo"/></svg> UX i AMP</span><span>Fælles ansvar</span></footer>
+    </section>
+
+    <section class="slide" aria-labelledby="slide-6">
+      <div class="slide-inner">
+        <span class="eyebrow">Eksempel fra AMP</span>
+        <h2 id="slide-6">Lad os prøve det på et AMP-eksempel</h2>
+        <div class="case">
+          <div><h3>Observeret i 2025</h3><p>Deltagere oplevede blandt andet friktion ved uventet logout og afhængighed af kontoejerens e-mail.</p></div>
+          <div class="question"><h3>Spørgsmål til teamet</h3><p>Hvordan kommer brugeren videre uden adgang til e-mailen, uden at svække kontobeskyttelsen?</p></div>
+        </div>
+        <p class="caveat">Intern MFA-test med 10 TV 2-medarbejdere. Ikke repræsentativ; tjek dagens flow og nyere viden. <a href="https://tv2cms.atlassian.net/wiki/spaces/URR/pages/5364350998/Intern+test+af+MFA+2+faktor+godkendelse+i+fbm+login+-+juni+25">Se kilden i Confluence</a>.</p>
+        <details class="notes"><summary>Talernoter</summary><p>Observationen er et signal til videre undersøgelse, ikke et mål for problemets udbredelse eller dokumentation for det nuværende flow. Erstat gerne eksemplet med en aktuel opgave.</p></details>
+      </div>
+      <footer class="slide-footer"><span class="brand"><svg aria-hidden="true"><use href="#tv2-logo"/></svg> UX i AMP</span><span>Observation ≠ løsning</span></footer>
+    </section>
+
+    <section class="slide dark" aria-labelledby="slide-7">
+      <div class="slide-inner">
+        <span class="eyebrow">Dialog</span>
+        <h2 id="slide-7">Tre ting vi kan starte med i morgen</h2>
+        <p class="lead">Tre forslag til en enkel start – vælg og tilpas dem sammen.</p>
+        <ol class="closing-list">
+          <li>Invitér UX med, når en opgave eller et problem tager form.</li>
+          <li>Del det, vi allerede ved – og det, vi er usikre på.</li>
+          <li>Vælg én opgave, aftal næste skridt og følg op sammen.</li>
+        </ol>
+        <details class="notes"><summary>Talernoter</summary><p>Notér opgave og formål, næste handling og ansvarlig, tidspunkt for opfølgning, tegn på værdi samt åbne spørgsmål eller uenigheder.</p></details>
+      </div>
+      <footer class="slide-footer"><span class="brand"><svg aria-hidden="true"><use href="#tv2-logo"/></svg> UX i AMP</span><span>En fælles aftale</span></footer>
+    </section>
+  </main>
+  <nav class="navigation" aria-label="Præsentationsnavigation" hidden>
+    <div class="nav-group"><button id="previous" type="button">Forrige</button><button id="next" type="button">Næste</button></div>
+    <div class="dots" aria-label="Gå til slide"></div>
+    <span class="counter" aria-live="polite"></span>
+  </nav>
+  <script>
+    (() => {
+      const slides = [...document.querySelectorAll(".slide")];
+      const nav = document.querySelector(".navigation");
+      const previous = document.querySelector("#previous");
+      const next = document.querySelector("#next");
+      const dots = document.querySelector(".dots");
+      const counter = document.querySelector(".counter");
+      const lenses = [...document.querySelectorAll(".lens")];
+      let current = 0;
+
+      slides.forEach((slide, index) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.setAttribute("aria-label", `Gå til slide ${index + 1}: ${slide.querySelector("h1, h2").textContent.trim()}`);
+        dot.addEventListener("click", () => showSlide(index));
+        dots.append(dot);
+      });
+
+      function showSlide(index) {
+        current = Math.max(0, Math.min(slides.length - 1, index));
+        slides.forEach((slide, i) => { slide.hidden = i !== current; });
+        [...dots.children].forEach((dot, i) => dot.setAttribute("aria-current", String(i === current)));
+        previous.disabled = current === 0;
+        next.disabled = current === slides.length - 1;
+        counter.textContent = `${current + 1} / ${slides.length}`;
+        window.scrollTo(0, 0);
+      }
+
+      previous.addEventListener("click", () => showSlide(current - 1));
+      next.addEventListener("click", () => showSlide(current + 1));
+      document.addEventListener("keydown", event => {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        if (event.key === "ArrowRight" || event.key === "PageDown") {
+          event.preventDefault();
+          showSlide(current + 1);
+        } else if (event.key === "ArrowLeft" || event.key === "PageUp") {
+          event.preventDefault();
+          showSlide(current - 1);
+        }
+      });
+
+      lenses.forEach(lens => lens.addEventListener("click", () => {
+        lenses.forEach(item => item.setAttribute("aria-pressed", String(item === lens)));
+        document.querySelector("#lens-heading").textContent = lens.dataset.heading;
+        document.querySelector("#lens-text").textContent = lens.dataset.detail;
+      }));
+
+      nav.hidden = false;
+      showSlide(0);
+    })();
+  </script>
+</body>
+</html>
